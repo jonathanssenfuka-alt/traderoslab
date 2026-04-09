@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Trade Planner | Forex Trade Planning & Strategy Management Tool</title>
+    <meta name="description" content="Plan your forex trades in advance, manage your trading strategy, and organize your trade ideas.">
+    <meta property="og:title" content="Trade Planner | Forex Trade Planning & Strategy Management Tool">
+    <meta property="og:description" content="Plan your forex trades in advance, manage your trading strategy, and organize your trade ideas.">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0d0d0d; color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; }
+        
+        .navbar { display: flex; justify-content: center; align-items: center; padding: 15px 20px; background: #111; border-bottom: 1px solid #222; margin-bottom: 30px; gap: 2rem; overflow-x: auto; }
+        .navbar a { color: #ccc; text-decoration: none; font-size: 14px; font-weight: 600; padding: 0.5rem 0.75rem; }
+        .navbar a:hover { color: #fff; }
+        @media (max-width: 768px) { .navbar { justify-content: flex-start; gap: 1rem; padding: 12px 16px; overflow-x: auto; } }
+        
+        .page-title { text-align: center; margin-bottom: 30px; font-size: 28px; font-weight: bold; }
+        .trades-container { padding: 15px; max-width: 700px; margin: 0 auto; }
+        .trade-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+        .trade-card:hover { transform: translateY(-2px); border-color: #333; }
+        .trade-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #222; font-size: 18px; }
+        .side-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .side-badge.buy { background: #00ff8822; color: #00ff88; border: 1px solid #00ff8844; }
+        .side-badge.sell { background: #ff444422; color: #ff4444; border: 1px solid #ff444444; }
+        .trade-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+        .label { color: #888; font-weight: 500; }
+        .value { font-weight: 600; }
+        .journal-btn { width: 100%; margin-top: 15px; padding: 10px; background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%); color: #0d0d0d; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .delete-btn { width: 100%; margin-top: 10px; padding: 8px; background: #ff4444; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .button-group { display: flex; gap: 10px; margin-top: 15px; }
+        .button-group .journal-btn { flex: 2; margin-top: 0; }
+        .button-group .delete-btn { flex: 1; margin-top: 0; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #777; background: #111; border-radius: 12px; border: 1px dashed #333; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="index.html">Dashboard</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="journal.html">Journal</a>
+    </div>
+
+    <div class="page-title">📋 Planned Trades</div>
+    <div id="tradesContainer" class="trades-container"></div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

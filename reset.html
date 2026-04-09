@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Reset Password | Trader OS Lab</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0c0f;
+            color: #e5e7eb;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .reset-container {
+            background: #111317;
+            border: 1px solid #1f2128;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+        }
+        h1 { font-size: 28px; margin-bottom: 10px; color: #ef4444; }
+        p { color: #9ca3af; margin-bottom: 25px; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        input:focus { outline: none; border-color: #ef4444; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { background: #dc2626; transform: translateY(-1px); }
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+            color: #ef4444;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .error { color: #ff4444; margin-top: 10px; font-size: 13px; }
+        .success { color: #00ff88; margin-top: 10px; font-size: 13px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="reset-container">
+        <h1>Reset Password</h1>
+        <p>Enter your new password below</p>
+        <input type="password" id="newPassword" placeholder="New Password (min 6 characters)">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+        <button onclick="updatePassword()">Update Password</button>
+        <div id="message"></div>
+        <a href="index.html" class="back-link">← Back to Login</a>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://dpsvankansdygtwmqgww.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_GpR-g3QbybVrwDKxCUQHOg_v6U6VmID';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function updatePassword() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const messageDiv = document.getElementById('message');
+            
+            if (!newPassword || !confirmPassword) {
+                messageDiv.innerHTML = '<div class="error">Please fill both fields</div>';
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                messageDiv.innerHTML = '<div class="error">Password must be at least 6 characters</div>';
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                messageDiv.innerHTML = '<div class="error">Passwords do not match</div>';
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+                if (error) throw error;
+                
+                messageDiv.innerHTML = '<div class="success">✅ Password updated successfully! Redirecting...</div>';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } catch (err) {
+                messageDiv.innerHTML = '<div class="error">Error: ' + err.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

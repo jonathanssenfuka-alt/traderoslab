@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Trading Journal | Track Your Forex Trades & Performance Analytics</title>
+    <meta name="description" content="Professional trading journal to track your forex trades, analyze performance, log wins/losses, and improve your trading strategy.">
+    <meta property="og:title" content="Trading Journal | Track Your Forex Trades & Performance Analytics">
+    <meta property="og:description" content="Professional trading journal to track your forex trades, analyze performance, and improve your trading strategy.">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0d0d0d; color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; }
+        
+        .navbar { display: flex; justify-content: center; align-items: center; padding: 15px 20px; background: #111; border-bottom: 1px solid #222; margin-bottom: 30px; gap: 2rem; overflow-x: auto; }
+        .navbar a { color: #ccc; text-decoration: none; font-size: 14px; font-weight: 600; padding: 0.5rem 0.75rem; }
+        .navbar a:hover { color: #fff; }
+        @media (max-width: 768px) { .navbar { justify-content: flex-start; gap: 1rem; padding: 12px 16px; overflow-x: auto; } }
+        
+        .page-title { text-align: center; margin-bottom: 30px; font-size: 28px; font-weight: bold; }
+        .journal-form { max-width: 600px; margin: 0 auto; background: #111; padding: 30px; border-radius: 16px; border: 1px solid #222; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #888; font-size: 13px; font-weight: 600; }
+        .searchable-dropdown { position: relative; width: 100%; }
+        .searchable-dropdown input { width: 100%; padding: 10px 12px; background: #1a1a1a; border: 1px solid #333; color: #fff; border-radius: 8px; }
+        .dropdown-list { position: absolute; top: 100%; left: 0; right: 0; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; max-height: 250px; overflow-y: auto; z-index: 1000; display: none; }
+        .dropdown-list.show { display: block; }
+        .dropdown-item { padding: 10px 12px; cursor: pointer; color: #fff; }
+        .dropdown-item:hover { background: #00ff8822; border-left: 2px solid #00ff88; }
+        input, select, textarea { width: 100%; padding: 10px 12px; background: #1a1a1a; border: 1px solid #333; color: #fff; border-radius: 8px; }
+        textarea { resize: vertical; min-height: 80px; }
+        button { width: 100%; padding: 12px; margin-top: 10px; background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%); color: #0d0d0d; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,255,136,0.3); }
+        .cancel-btn { background: #444; margin-top: 10px; }
+        .cancel-btn:hover { background: #555; transform: none; box-shadow: none; }
+        .success-message { background: #00ff8822; border: 1px solid #00ff88; color: #00ff88; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; display: none; }
+        .journal-entries { max-width: 800px; margin: 40px auto 0; padding: 0 1rem; }
+        .section-title { font-size: 20px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .sync-btn { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+        .sync-btn:hover { background: #dc2626; transform: translateY(-1px); }
+        .journal-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .journal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #222; flex-wrap: wrap; gap: 0.5rem; }
+        .journal-result { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .journal-result.win { background: #00ff8822; color: #00ff88; }
+        .journal-result.loss { background: #ff444422; color: #ff4444; }
+        .journal-detail { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 0.5rem; }
+        .journal-notes { margin-top: 10px; padding-top: 8px; border-top: 1px solid #222; color: #aaa; font-style: italic; font-size: 13px; }
+        .delete-journal-btn { margin-top: 12px; padding: 6px; background: #ff4444; font-size: 12px; }
+        .empty-state { text-align: center; padding: 40px; color: #777; background: #111; border-radius: 12px; border: 1px dashed #333; }
+        
+        @media (max-width: 768px) { .journal-form { margin: 20px; padding: 20px; } .journal-entries { margin: 20px; } .section-title { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="index.html">Dashboard</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="planned.html">Planned Trades</a>
+    </div>
+
+    <div class="page-title">📔 Trading Journal</div>
+
+    <div class="journal-form">
+        <div id="successMessage" class="success-message"></div>
+        <h3 style="margin-bottom: 20px;">✍️ New Journal Entry</h3>
+        
+        <form id="journalForm">
+            <div class="form-group">
+                <label>Trading Pair</label>
+                <div class="searchable-dropdown">
+                    <input type="text" id="journalPairInput" placeholder="Search or select a trading pair..." autocomplete="off">
+                    <div class="dropdown-list" id="journalPairDropdown"></div>
+                    <input type="hidden" id="journalPair" value="">
+                </div>
+            </div>
+            <div class="form-group"><label>Side</label><select id="journalSide"><option value="buy">Buy 📈</option><option value="sell">Sell 📉</option></select></div>
+            <div class="form-group"><label>Entry Price</label><input type="number" id="journalEntry" step="0.00001" placeholder="Entry Price" required></div>
+            <div class="form-group"><label>Stop Loss</label><input type="number" id="journalStopLoss" step="0.00001" placeholder="Stop Loss" required></div>
+            <div class="form-group"><label>Take Profit</label><input type="number" id="journalTakeProfit" step="0.00001" placeholder="Take Profit" required></div>
+            <div class="form-group"><label>Result</label><select id="journalResult"><option value="win">Win ✅</option><option value="loss">Loss ❌</option></select></div>
+            <div class="form-group"><label>Profit / Loss ($)</label><input type="number" id="journalPnL" step="0.01" placeholder="e.g., 250.50 or -150.25"></div>
+            <div class="form-group"><label>Notes</label><textarea id="journalNotes" placeholder="What went well? What could be improved?"></textarea></div>
+            <button type="button" onclick="saveJournalEntry()">💾 Save Journal Entry</button>
+            <button type="button" class="cancel-btn" onclick="clearForm()">Clear Form</button>
+        </form>
+    </div>
+
+    <div class="journal-entries">
+        <div class="section-title">
+            <span>📜 Past Journal Entries</span>
+            <button id="syncLocalBtn" class="sync-btn" style="display: none;" onclick="syncLocalTrades()">🔄 Sync Local Trades</button>
+        </div>
+        <div id="journalEntriesContainer"></div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Check sync button visibility after auth loads
+        setTimeout(function checkSyncButton() {
+            const syncBtn = document.getElementById('syncLocalBtn');
+            if (syncBtn && typeof currentUser !== 'undefined') {
+                const localTrades = JSON.parse(localStorage.getItem('journalTrades')) || [];
+                if (currentUser && localTrades.length > 0) {
+                    syncBtn.style.display = 'inline-block';
+                } else {
+                    syncBtn.style.display = 'none';
+                }
+            }
+        }, 500);
+    </script>
+</body>
+</html>

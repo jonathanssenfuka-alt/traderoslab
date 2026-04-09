@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Trader OS Lab | Professional Forex Trading Platform & Risk Management Software</title>
+    <meta name="description" content="Professional forex trading command center with advanced calculator, trade journal, and risk management tools. Plan, calculate, and track your trades with precision.">
+    <meta name="robots" content="index, follow">
+    <meta name="keywords" content="forex calculator, trade journal, trading tool, risk management, forex trading platform, trade planner">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="Trader OS Lab | Professional Trading Command Center">
+    <meta property="og:description" content="Professional forex trading platform with advanced calculator, trade journal, and risk management tools.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://traderoslab.com/">
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-D038QBSYT3"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-D038QBSYT3');
+    </script>
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Trader OS Lab">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c0f;
+            color: #e5e7eb;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(10, 12, 15, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #ef4444 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            font-size: 0.75rem;
+            color: #ef4444;
+            font-weight: 500;
+            border-left: 1px solid #2d2f36;
+            padding-left: 0.75rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a:hover {
+            color: #ef4444;
+        }
+
+        .nav-links a.active {
+            color: #ef4444;
+            border-bottom: 2px solid #ef4444;
+        }
+
+        .hero {
+            padding: 4rem 2rem;
+            max-width: 1280px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 100px;
+            padding: 0.25rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #ef4444;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #ffffff 0%, #ef4444 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: #9ca3af;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+        }
+
+        .btn-secondary {
+            background: rgba(31, 33, 40, 0.8);
+            color: #e5e7eb;
+            border: 1px solid #2d2f36;
+        }
+
+        .btn-secondary:hover {
+            background: #1f2128;
+            transform: translateY(-2px);
+            border-color: #ef4444;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2d2f36;
+            color: #e5e7eb;
+        }
+
+        .btn-outline:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .features {
+            max-width: 1280px;
+            margin: 4rem auto;
+            padding: 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .card {
+            background: #111317;
+            border: 1px solid #1f2128;
+            border-radius: 24px;
+            padding: 1.75rem;
+            transition: all 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(239, 68, 68, 0.4);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-link {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: gap 0.2s;
+        }
+
+        .card-link:hover {
+            gap: 0.5rem;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #0e1015 0%, #080a0e 100%);
+            border-top: 1px solid #1f2128;
+            border-bottom: 1px solid #1f2128;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+        }
+
+        .stats-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ef4444;
+        }
+
+        .stat-item p {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .cta {
+            max-width: 800px;
+            margin: 4rem auto;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #111317;
+            border-radius: 32px;
+            border: 1px solid #1f2128;
+        }
+
+        .cta h3 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            color: #9ca3af;
+            margin-bottom: 2rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .footer {
+            border-top: 1px solid #1a1c22;
+            padding: 2rem;
+            text-align: center;
+            background: #080a0e;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .footer-quote {
+            color: #6b7280;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            margin-bottom: 1rem;
+        }
+
+        .footer-copyright {
+            color: #4b5563;
+            font-size: 0.75rem;
+        }
+
+        /* Auth Section Styles */
+        .auth-section {
+            max-width: 500px;
+            margin: 30px auto 0 auto;
+            text-align: center;
+        }
+        
+        .value-banner {
+            background: linear-gradient(135deg, #111317 0%, #0e1015 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .value-banner p {
+            color: #e5e7eb;
+            font-size: 14px;
+        }
+        
+        .value-banner strong {
+            color: #ef4444;
+        }
+        
+        .auth-main-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            width: 100%;
+        }
+        
+        .auth-main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+        
+        .auth-main-btn.logged-in {
+            background: linear-gradient(135deg, #444 0%, #333 100%);
+            box-shadow: none;
+        }
+        
+        .auth-main-btn.logged-in:hover {
+            background: linear-gradient(135deg, #555 0%, #444 100%);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #1a1a1a;
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .modal-content input:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+        
+        .modal-content button {
+            margin-top: 15px;
+            padding: 10px 24px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        
+        .modal-content .btn-primary-modal {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal-content .btn-secondary-modal {
+            background: #444;
+            color: white;
+        }
+        
+        .auth-switch {
+            margin-top: 15px;
+            color: #888;
+            font-size: 13px;
+        }
+        
+        .auth-switch a {
+            color: #ef4444;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                justify-content: center;
+                gap: 1.2rem;
+            }
+            
+            .hero {
+                padding: 2.5rem 1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                justify-content: center;
+            }
+            
+            .cta {
+                margin: 2rem 1rem;
+                padding: 2rem 1.5rem;
+            }
+            
+            .auth-section {
+                margin: 20px 20px 0 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 0.8rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 8px rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">
+            <h1>Trader OS Lab</h1>
+            <span>v1.0</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="calculator.html">Calculator</a>
+            <a href="planned.html">Planned</a>
+            <a href="journal.html">Journal</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-badge">⚡ Next‑gen trading toolkit</div>
+        <h1>Your Trading <span style="color: #ef4444;">Command Center</span></h1>
+        <p>Plan trades, calculate precise risk, and journal every execution — all in one sovereign workspace.</p>
+        <div class="hero-buttons">
+            <a href="calculator.html" class="btn btn-primary">📊 Open Calculator →</a>
+            <a href="planned.html" class="btn btn-secondary">📌 View Planned Trades</a>
+            <a href="journal.html" class="btn btn-outline">📓 Go to Journal</a>
+        </div>
+    </section>
+
+    <!-- AUTH SECTION - Text and button aligned together -->
+    <div class="auth-section" id="authSection">
+        <div class="value-banner" id="valueBanner">
+            <p>✨ <strong>Access your trades from any device</strong> — Create a free account to sync your trading journal to the cloud. Never lose your data.</p>
+        </div>
+        <button id="authMainBtn" class="auth-main-btn">Sign in / Create account</button>
+    </div>
+
+    <!-- FEATURE CARDS -->
+    <div class="features">
+        <div class="section-header">
+            <h2>Designed for disciplined traders</h2>
+            <p>Every tool you need to stay consistent, manage risk, and track performance.</p>
+        </div>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>Pro Trade Calculator</h3>
+                <p>Calculate risk % based on real account balance, reward potential, R:R ratio, and dynamic lot sizing. Know your exact exposure before entering.</p>
+                <a href="calculator.html" class="card-link">Launch calculator →</a>
+            </div>
+            <div class="card">
+                <div class="card-icon">📌</div>
+                <h3>Planned Trades</h3>
+                <p>Save every trade idea before execution. Define entry, stop loss, and take profit. Keep a clear record of your high‑conviction setups.</p>
+                <a href="planned.html" class="card-link">View planned trades →</a>
+            </div>
+            <div class="card">
+                <div class="card-icon">📓</div>
+                <h3>Trading Journal</h3>
+                <p>Log win/loss, actual P&L, and performance notes. Review what works and refine your edge over time.</p>
+                <a href="journal.html" class="card-link">Open journal →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS SECTION -->
+    <div class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h4>Risk-first</h4>
+                <p>% of balance based risk<br>instead of guessing</p>
+            </div>
+            <div class="stat-item">
+                <h4>Full control</h4>
+                <p>Your data stays locally</p>
+            </div>
+            <div class="stat-item">
+                <h4>Plan → Execute → Review</h4>
+                <p>Closed feedback loop<br>for real improvement</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL CTA -->
+    <div class="cta">
+        <h3>Start treating trading like a business</h3>
+        <p>Stop guessing. Use structured planning, precise risk calculation, and honest journaling.</p>
+        <div class="cta-buttons">
+            <a href="calculator.html" class="btn btn-primary">🧮 Try Calculator</a>
+            <a href="planned.html" class="btn btn-secondary">📋 Browse Planned Trades</a>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">Trader OS Lab</div>
+            <div class="footer-quote">"Sovereignty is the real goal."</div>
+            <div class="footer-copyright">© 2026 Trader OS Lab — built for clarity, consistency, and sovereignty.</div>
+        </div>
+    </footer>
+
+    <!-- Auth Modals -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3>🔐 Login</h3>
+            <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+            <button class="btn-primary-modal" onclick="handleLogin()">Login</button>
+            <button class="btn-secondary-modal" onclick="closeModal('loginModal')">Cancel</button>
+            <div class="auth-switch">Don't have an account? <a onclick="switchToSignup()">Sign up</a></div>
+            <div class="auth-switch"><a onclick="handleForgotPassword()">Forgot Password?</a></div>
+        </div>
+    </div>
+
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <h3>📝 Sign Up</h3>
+            <input type="email" id="signupEmail" placeholder="Email" autocomplete="email">
+            <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" autocomplete="new-password">
+            <button class="btn-primary-modal" onclick="handleSignup()">Sign Up</button>
+            <button class="btn-secondary-modal" onclick="closeModal('signupModal')">Cancel</button>
+            <div class="auth-switch">Already have an account? <a onclick="switchToLogin()">Login</a></div>
+        </div>
+    </div>
+
+    <!-- Sync Modal -->
+    <div id="syncModal" class="modal">
+        <div class="modal-content">
+            <h3>🔄 Sync Local Trades?</h3>
+            <p>Do you want to sync your local trades to your account?</p>
+            <button class="btn-primary-modal" onclick="syncLocalTrades()">Yes, Sync</button>
+            <button class="btn-secondary-modal" onclick="closeSyncModal()">No, Thanks</button>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <h3>🔑 Reset Password</h3>
+            <input type="email" id="resetEmail" placeholder="Email" autocomplete="email">
+            <button class="btn-primary-modal" onclick="sendPasswordReset()">Send Reset Link</button>
+            <button class="btn-secondary-modal" onclick="closeModal('forgotPasswordModal')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Scripts - Load in correct order -->
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js', { scope: '/' })
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
